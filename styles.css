@@ -298,6 +298,8 @@ section{position:relative}
 .mc-name{font-weight:600;font-size:1rem}
 .mc-addr{color:var(--mut);font-size:.84rem;margin-top:2px}
 .bar-marker{position:relative}
+.map-attr{position:absolute;top:8px;right:10px;z-index:4;font-size:10px;line-height:1;color:rgba(255,255,255,.42)}
+.map-attr a{color:inherit;text-decoration:none}
 .bar-marker .bm-pin{display:block;filter:drop-shadow(0 5px 10px rgba(0,0,0,.8))}
 .bar-marker .bm-ping{position:absolute;left:15px;top:40px;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);
   background:rgba(255,255,255,.4);animation:bmping 2.4s ease-out infinite;z-index:-1}

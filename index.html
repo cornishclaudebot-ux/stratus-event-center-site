@@ -16,8 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 <style>
 /* critical hero rules, inlined so a stale cached stylesheet can never
    un-hide the screen-reader text or shift the layout mid-typing */
@@ -488,6 +487,7 @@
   </div>
   <div class="map-wrap reveal" id="visit-map">
     <div id="themap"></div>
+    <div class="map-attr">&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &middot; <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></div>
     <a class="map-card" data-directions target="_blank" rel="noopener">
       <div class="mc-name">Stratus Event Center</div>
       <div class="mc-addr">4344 W Indian School Rd, Ste 32 · Phoenix, AZ 85031</div>
@@ -504,42 +504,52 @@
 
 <div id="footer-mount"></div>
 <script src="app.js?v=9"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* Zero-lag map: the map never animates internally. It initializes lazily,
-   directly at the final street-level view (tiles decode once, off-screen),
-   and the cinematic entrance is a GPU-only CSS scale/fade of the finished
-   layer. No flyTo, no tile churn, no jank. */
+   directly at the final street-level view (drawn once, off-screen), and the
+   cinematic entrance is a GPU-only CSS scale/fade of the finished layer. */
 (function(){
-  if(typeof L==='undefined') return;
   var el=document.getElementById('themap'); if(!el) return;
   var wrap=document.getElementById('visit-map');
-  var VENUE=[33.4949,-112.1531];
-  var map=null, shown=false;
+  var VENUE=[-112.1531,33.4949];                     // [lng,lat]
+  /* Basemap = OpenFreeMap vector tiles drawn by MapLibre GL: no API key, no
+     account. (CARTO's free tiles began returning an "API KEY REQUIRED"
+     watermark in Nov 2026. Do not go back to a keyed provider.) The library
+     loads only when the map nears the screen. */
+  var MAP_JS='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+  var MAP_CSS='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+  var MAP_STYLE='https://tiles.openfreemap.org/styles/dark';
+  function loadLib(done){
+    if(window.maplibregl) return done();
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href=MAP_CSS; document.head.appendChild(l);
+    var s=document.createElement('script'); s.src=MAP_JS; s.async=true; s.onload=done; document.head.appendChild(s);
+  }
+  function addPin(map,lngLat,html){
+    var outer=document.createElement('div'), inner=document.createElement('div');
+    inner.className='bar-marker'; inner.style.width='30px'; inner.style.height='42px'; inner.innerHTML=html;
+    outer.appendChild(inner);
+    new maplibregl.Marker({element:outer,anchor:'bottom',offset:[0,2]}).setLngLat(lngLat).addTo(map);
+  }
+  var map=null, ready=false, shown=false, booting=false;
 
   function initMap(){
-    if(map) return;
-    map=L.map(el,{zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:false,
-      doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,
-      zoomAnimation:false,markerZoomAnimation:false,inertia:false});
-    map.setView(VENUE,16);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      {maxZoom:19,subdomains:'abcd',updateWhenIdle:true,keepBuffer:4}).addTo(map);
-    var icon=L.divIcon({className:'bar-marker',html:'<span class="bm-ping"></span><svg class="bm-pin" viewBox="0 0 24 34" width="30" height="42"><path d="M12 0C5.9 0 1 4.9 1 11c0 7.7 9.6 21.3 10 21.9.2.3.6.3.8 0C12.4 32.3 23 18.7 23 11 23 4.9 18.1 0 12 0z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/><circle cx="12" cy="11" r="4" fill="#000000"/></svg>',iconSize:[30,42],iconAnchor:[15,40]});
-    L.marker(VENUE,{icon:icon}).addTo(map);
-    setTimeout(function(){map.invalidateSize();},200);
+    if(booting) return; booting=true;
+    loadLib(function(){
+      map=new maplibregl.Map({container:el,style:MAP_STYLE,center:VENUE,zoom:15,interactive:false,attributionControl:false,fadeDuration:0});
+      addPin(map,VENUE,'<span class="bm-ping"></span><svg class="bm-pin" viewBox="0 0 24 34" width="30" height="42"><path d="M12 0C5.9 0 1 4.9 1 11c0 7.7 9.6 21.3 10 21.9.2.3.6.3.8 0C12.4 32.3 23 18.7 23 11 23 4.9 18.1 0 12 0z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/><circle cx="12" cy="11" r="4" fill="#000000"/></svg>');
+      map.on('load',function(){ ready=true; check(); });
+    });
   }
 
   function check(){
     var vh=innerHeight||document.documentElement.clientHeight||800;
     var r=wrap.getBoundingClientRect();
-    if(!map && r.top<vh*1.8) initMap();            // warm up well before it's on screen
-    if(map && !shown && r.top<vh*.8 && r.bottom>0){ shown=true; el.classList.add('map-settle'); }
+    if(!booting && r.top<vh*1.8) initMap();          // warm up well before it's on screen
+    if(ready && !shown && r.top<vh*.8 && r.bottom>0){ shown=true; el.classList.add('map-settle'); }
   }
   addEventListener('scroll',check,{passive:true});
   var iv=setInterval(function(){check(); if(shown) clearInterval(iv);},400);
   check();
-  addEventListener('resize',function(){ if(map) map.invalidateSize(); },{passive:true});
 })();
 </script>
 </body>
