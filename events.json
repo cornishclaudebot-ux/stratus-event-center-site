@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T06:54:24",
+  "updated": "2026-12-09T06:41:07",
   "source": "https://www.bandsintown.com/v/10168441-club-stratus",
   "events": [
     {
@@ -46,6 +46,18 @@
       ],
       "ages": "Ages 18 & over",
       "info": "https://dartyforlife.com/halloween.html"
+    },
+    {
+      "date": "2026-12-18",
+      "time": "9:00 PM",
+      "title": "Los Compitas De Durango",
+      "tag": null,
+      "flyer": "assets/flyers/2026-12-18-1093d8bded4a.jpg",
+      "url": "https://www.bandsintown.com/e/1041189178-los-compitas-de-durango-at-club-stratus?came_from=209",
+      "desc": "Los Compitas De Durango live at Stratus Event Center in Phoenix.",
+      "lineup": [
+        "Los Compitas De Durango"
+      ]
     },
     {
       "date": "2027-01-16",
