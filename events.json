@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T11:40:50",
+  "updated": "2026-12-25T13:40:49",
   "source": "https://www.bandsintown.com/v/10168441-club-stratus",
   "events": [
     {
@@ -61,18 +61,6 @@
     },
     {
       "date": "2027-01-16",
-      "time": "7:00 PM",
-      "title": "Kash Doll",
-      "tag": null,
-      "flyer": "assets/flyers/2027-01-16-efdf88ce1bd2.jpg",
-      "url": "https://www.bandsintown.com/e/1041108463-kash-doll-at-club-stratus?came_from=209",
-      "desc": "Kash Doll live at Stratus Event Center in Phoenix.",
-      "lineup": [
-        "Kash Doll"
-      ]
-    },
-    {
-      "date": "2027-01-16",
       "time": "9:00 PM",
       "title": "Super Grupo Colombia",
       "tag": null,
@@ -81,6 +69,18 @@
       "desc": "Super Grupo Colombia live at Stratus Event Center in Phoenix.",
       "lineup": [
         "Super Grupo Colombia"
+      ]
+    },
+    {
+      "date": "2027-01-16",
+      "time": "7:00 PM",
+      "title": "Kash Doll",
+      "tag": null,
+      "flyer": "assets/flyers/2027-01-16-efdf88ce1bd2.jpg",
+      "url": "https://www.bandsintown.com/e/1041108463-kash-doll-at-club-stratus?came_from=209",
+      "desc": "Kash Doll live at Stratus Event Center in Phoenix.",
+      "lineup": [
+        "Kash Doll"
       ]
     },
     {
