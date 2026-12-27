@@ -730,3 +730,15 @@ window.STRATUS = { CONFIG, EVENTS, EVENT_TYPES, fmtDate };
 
   function body(html){ document.getElementById('qzBody').innerHTML=html; }
 })();
+
+/* ---------- ticket taps ----------
+   The tap out to a ticket seller is the last step this site can see, so count
+   it. Same event name as the DartyForLife site. No personal details are sent. */
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href]'); if(!a) return;
+  let host=''; try{ host=new URL(a.href).hostname.replace(/^www\./,''); }catch(_){ return; }
+  if(!/(^|\.)(posh\.vip|bandsintown\.com|ticketon\.com|tickeri\.com|ticketmaster\.com|stubhub\.com)$/.test(host)) return;
+  const card=a.closest('.ecard,.lrow,article');
+  const name=(card&&card.querySelector('h3')||{}).textContent||'';
+  try{ if(window.umami&&window.umami.track) window.umami.track('ticket-tap',{event:name.trim()||'seller link',seller:host,page:location.pathname}); }catch(_){}
+});
